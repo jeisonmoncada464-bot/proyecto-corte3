@@ -1,0 +1,39 @@
+{
+  "usuarios": [
+    {
+      "id": 1,
+      "nombre": "Administrador",
+      "usuario": "admin",
+      "clave": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
+      "rol": "admin"
+    }
+  ],
+  "articulos": [
+    {
+      "id": 1,
+      "titulo": "Introducción a Fetch",
+      "autor": "Equipo",
+      "descripcion": "Cómo consumir APIs con fetch()"
+    }
+  ],
+  "empleados": [
+    {
+      "id": 1,
+      "nombre": "Juan",
+      "empresa": "Charrasqueado",
+      "trabajo": "Desarrollador Web"
+    },
+    {
+      "id": 2,
+      "nombre": "Alejandra",
+      "empresa": "UTS",
+      "trabajo": "Diseñadora"
+    },
+    {
+      "id": 3,
+      "nombre": "Pedro",
+      "empresa": "El código libre",
+      "trabajo": "Aplicaciones Móviles"
+    }
+  ]
+}
