@@ -124,7 +124,7 @@ ProyectoCorte3/
 ## Fuentes y entrega
 - Código fuente: este repositorio.
 - Base de datos: `data/db.json` (se genera automáticamente al iniciar el servidor).
-- Vídeo de sustentación: (agregar enlace si se graba).
+- Sustentación: presencial en clase.
 
 ## Instalación y uso
 ```bash
