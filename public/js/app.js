@@ -34,10 +34,10 @@ document.querySelectorAll('[data-vista]').forEach(a =>
 /* ===== INICIO ===== */
 function inicio() {
     vista.innerHTML = `
-        <div class="card p-4 shadow-sm">
+        <div class="tarjeta p-4">
             <h2>Bienvenido, ${esc(usuario.nombre)}</h2>
             <p class="mb-1">Ingresaste con el perfil <b>${esAdmin ? 'Administrador' : 'Usuario global'}</b>.</p>
-            <p class="mb-0">Usa el menú superior para consumir la API REST, consultar artículos${esAdmin ? ', gestionar usuarios' : ''} o cambiar tu contraseña.</p>
+            <p class="mb-0">Usa el menú lateral para consumir la API REST, consultar artículos${esAdmin ? ', gestionar usuarios' : ''} o cambiar tu contraseña.</p>
         </div>`;
 }
 
@@ -46,14 +46,14 @@ function apirest() {
     vista.innerHTML = `
         <h3>APIREST</h3>
 
-        <div class="card p-3 mb-4 shadow-sm">
+        <div class="tarjeta p-3 mb-4">
             <h5>1. API pública: Picsum Photos</h5>
             <p class="small text-muted mb-2">GET https://picsum.photos/v2/list?limit=9 → lista de fotos con autor y enlace.</p>
             <div><button class="btn btn-primary" id="btnFotos">Cargar fotos</button></div>
             <div class="row g-3 mt-1" id="fotos"></div>
         </div>
 
-        <div class="card p-3 shadow-sm">
+        <div class="tarjeta p-3">
             <h5>2. API propia: empleados (construida con Express)</h5>
             <p class="small text-muted mb-2">GET /api/empleados · GET /api/empleados/:id (requiere token de sesión).</p>
             <div class="input-group mb-3" style="max-width: 460px;">
@@ -101,66 +101,125 @@ function apirest() {
     });
 }
 
-/* ===== ARTÍCULOS ===== */
+/* ===== ARTÍCULOS: CRUD con Fetch, modal de Bootstrap y alertify ===== */
 let cacheArt = [];
+let modalArt = null;
 
 async function articulos() {
     cacheArt = await api('/api/articulos');
     vista.innerHTML = `
-        <h3>Artículos</h3>
-        ${esAdmin ? `
-        <form id="formArt" class="card p-3 mb-3 shadow-sm">
-            <input type="hidden" id="artId">
-            <div class="row g-2">
-                <div class="col-md-4"><input id="artTitulo" class="form-control" placeholder="Título" required></div>
-                <div class="col-md-3"><input id="artAutor" class="form-control" placeholder="Autor"></div>
-                <div class="col-md-5"><input id="artDesc" class="form-control" placeholder="Descripción"></div>
-            </div>
-            <div class="mt-2">
-                <button class="btn btn-success">Guardar</button>
-                <button type="button" class="btn btn-secondary" onclick="articulos()">Limpiar</button>
-            </div>
-        </form>` : alerta('Como usuario global solo puedes consultar los artículos.')}
-        <table class="table table-striped bg-white">
-            <thead><tr><th>ID</th><th>Título</th><th>Autor</th><th>Descripción</th>${esAdmin ? '<th>Acciones</th>' : ''}</tr></thead>
-            <tbody>
-                ${cacheArt.map(a => `
-                <tr>
-                    <td>${a.id}</td><td>${esc(a.titulo)}</td><td>${esc(a.autor)}</td><td>${esc(a.descripcion)}</td>
-                    ${esAdmin ? `<td>
-                        <button class="btn btn-sm btn-warning" onclick="editarArt(${a.id})">Editar</button>
-                        <button class="btn btn-sm btn-danger" onclick="eliminarArt(${a.id})">Eliminar</button>
-                    </td>` : ''}
-                </tr>`).join('')}
-            </tbody>
-        </table>`;
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="m-0">Artículos</h3>
+            ${esAdmin ? '<button class="btn btn-primary" id="btnCrear">Crear</button>' : ''}
+        </div>
+        ${esAdmin ? '' : alerta('Como usuario global solo puedes consultar los artículos.')}
+        <div class="tarjeta p-3">
+            <table class="table table-bordered table-striped mb-0 tabla-art">
+                <thead>
+                    <tr class="text-center">
+                        <th>ID</th><th>Descripción</th><th>Precio</th><th>Stock</th>${esAdmin ? '<th>Acciones</th>' : ''}
+                    </tr>
+                </thead>
+                <tbody>
+                    ${cacheArt.map(a => `
+                    <tr>
+                        <td>${a.id}</td>
+                        <td>${esc(a.descripcion)}</td>
+                        <td>$ ${Number(a.precio).toLocaleString('es-CO')}</td>
+                        <td>${a.stock}</td>
+                        ${esAdmin ? `<td class="text-center">
+                            <button class="btn btn-sm btn-primary" onclick="editarArt(${a.id})">Editar</button>
+                            <button class="btn btn-sm btn-danger" onclick="eliminarArt(${a.id})">Borrar</button>
+                        </td>` : ''}
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+        </div>
 
-    const form = document.getElementById('formArt');
-    if (form) form.addEventListener('submit', async (e) => {
+        ${esAdmin ? `
+        <div class="modal fade" id="modalArticulo" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form id="formArt">
+                        <div class="modal-header encabezado text-white">
+                            <h5 class="modal-title" id="tituloModal">Artículo</h5>
+                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="hidden" id="artId">
+                            <div class="mb-3">
+                                <label class="col-form-label" for="artDesc">Descripción:</label>
+                                <input id="artDesc" type="text" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="col-form-label" for="artPrecio">Precio:</label>
+                                <input id="artPrecio" type="number" min="0" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="col-form-label" for="artStock">Stock:</label>
+                                <input id="artStock" type="number" min="0" step="1" class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            <button type="submit" class="btn btn-primary">Guardar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>` : ''}`;
+
+    if (!esAdmin) return;
+
+    const modalEl = document.getElementById('modalArticulo');
+    modalArt = new bootstrap.Modal(modalEl);
+
+    document.getElementById('btnCrear').addEventListener('click', () => {
+        document.getElementById('artId').value = '';
+        document.getElementById('artDesc').value = '';
+        document.getElementById('artPrecio').value = '';
+        document.getElementById('artStock').value = '';
+        document.getElementById('tituloModal').textContent = 'Crear artículo';
+        modalArt.show();
+    });
+
+    document.getElementById('formArt').addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('artId').value;
         const datos = {
-            titulo: document.getElementById('artTitulo').value.trim(),
-            autor: document.getElementById('artAutor').value.trim(),
-            descripcion: document.getElementById('artDesc').value.trim()
+            descripcion: document.getElementById('artDesc').value.trim(),
+            precio: document.getElementById('artPrecio').value,
+            stock: document.getElementById('artStock').value
         };
         try {
             await api(id ? '/api/articulos/' + id : '/api/articulos', id ? 'PUT' : 'POST', datos);
-            articulos();
-        } catch (err) { alert(err.message); }
+            // se recarga la tabla cuando el modal termina de cerrarse
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                articulos();
+                alertify.success(id ? 'Artículo actualizado' : 'Artículo creado');
+            }, { once: true });
+            modalArt.hide();
+        } catch (err) { alertify.error(err.message); }
     });
 }
+
 function editarArt(id) {
     const a = cacheArt.find(x => x.id === id);
     document.getElementById('artId').value = a.id;
-    document.getElementById('artTitulo').value = a.titulo;
-    document.getElementById('artAutor').value = a.autor;
     document.getElementById('artDesc').value = a.descripcion;
+    document.getElementById('artPrecio').value = a.precio;
+    document.getElementById('artStock').value = a.stock;
+    document.getElementById('tituloModal').textContent = 'Editar artículo';
+    modalArt.show();
 }
-async function eliminarArt(id) {
-    if (!confirm('¿Eliminar este artículo?')) return;
-    try { await api('/api/articulos/' + id, 'DELETE'); articulos(); }
-    catch (err) { alert(err.message); }
+
+function eliminarArt(id) {
+    alertify.confirm('Eliminar artículo', '¿Seguro que deseas eliminar este artículo?',
+        async () => {
+            try { await api('/api/articulos/' + id, 'DELETE'); alertify.success('Artículo eliminado'); articulos(); }
+            catch (err) { alertify.error(err.message); }
+        },
+        () => alertify.error('Cancelado'));
 }
 
 /* ===== CONFIGURACIÓN: CRUD de usuarios con Fetch (solo admin) ===== */
@@ -171,7 +230,7 @@ async function configuracion() {
     cacheUsr = await api('/api/usuarios');
     vista.innerHTML = `
         <h3>Configuración · Gestión de usuarios</h3>
-        <form id="formUsr" class="card p-3 mb-3 shadow-sm">
+        <form id="formUsr" class="tarjeta p-3 mb-3">
             <input type="hidden" id="usrId">
             <div class="row g-2">
                 <div class="col-md-3"><input id="usrNombre" class="form-control" placeholder="Nombre" required></div>
@@ -189,19 +248,21 @@ async function configuracion() {
                 <button type="button" class="btn btn-secondary" onclick="configuracion()">Limpiar</button>
             </div>
         </form>
-        <table class="table table-striped bg-white">
-            <thead><tr><th>ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acciones</th></tr></thead>
-            <tbody>
-                ${cacheUsr.map(u => `
-                <tr>
-                    <td>${u.id}</td><td>${esc(u.nombre)}</td><td>${esc(u.usuario)}</td><td>${esc(u.rol)}</td>
-                    <td>
-                        <button class="btn btn-sm btn-warning" onclick="editarUsr(${u.id})">Editar</button>
-                        <button class="btn btn-sm btn-danger" onclick="eliminarUsr(${u.id})">Eliminar</button>
-                    </td>
-                </tr>`).join('')}
-            </tbody>
-        </table>`;
+        <div class="tarjeta p-3">
+            <table class="table table-striped mb-0">
+                <thead><tr><th>ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Acciones</th></tr></thead>
+                <tbody>
+                    ${cacheUsr.map(u => `
+                    <tr>
+                        <td>${u.id}</td><td>${esc(u.nombre)}</td><td>${esc(u.usuario)}</td><td>${esc(u.rol)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editarUsr(${u.id})">Editar</button>
+                            <button class="btn btn-sm btn-danger" onclick="eliminarUsr(${u.id})">Eliminar</button>
+                        </td>
+                    </tr>`).join('')}
+                </tbody>
+            </table>
+        </div>`;
 
     document.getElementById('formUsr').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -216,7 +277,7 @@ async function configuracion() {
             if (!id && !datos.clave) throw new Error('La clave es obligatoria para un usuario nuevo');
             await api(id ? '/api/usuarios/' + id : '/api/usuarios', id ? 'PUT' : 'POST', datos);
             configuracion();
-        } catch (err) { alert(err.message); }
+        } catch (err) { alertify.error(err.message); }
     });
 }
 function editarUsr(id) {
@@ -227,17 +288,20 @@ function editarUsr(id) {
     document.getElementById('usrClave').value = '';
     document.getElementById('usrRol').value = u.rol;
 }
-async function eliminarUsr(id) {
-    if (!confirm('¿Eliminar este usuario?')) return;
-    try { await api('/api/usuarios/' + id, 'DELETE'); configuracion(); }
-    catch (err) { alert(err.message); }
+function eliminarUsr(id) {
+    alertify.confirm('Eliminar usuario', '¿Seguro que deseas eliminar este usuario?',
+        async () => {
+            try { await api('/api/usuarios/' + id, 'DELETE'); alertify.success('Usuario eliminado'); configuracion(); }
+            catch (err) { alertify.error(err.message); }
+        },
+        () => alertify.error('Cancelado'));
 }
 
 /* ===== CONTRASEÑA: cambio de clave ===== */
 function clave() {
     vista.innerHTML = `
         <h3>Cambiar contraseña</h3>
-        <form id="formClave" class="card p-3 shadow-sm" style="max-width: 420px;">
+        <form id="formClave" class="tarjeta p-3" style="max-width: 420px;">
             <div id="msgClave"></div>
             <input id="claveActual" type="password" class="form-control mb-2" placeholder="Clave actual" required>
             <input id="claveNueva" type="password" class="form-control mb-2" placeholder="Nueva clave (mín. 4)" required>

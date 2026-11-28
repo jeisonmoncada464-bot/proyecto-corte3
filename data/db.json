@@ -6,18 +6,65 @@
       "usuario": "admin",
       "clave": "240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9",
       "rol": "admin"
+    },
+    {
+      "id": 2,
+      "nombre": "Jeison",
+      "usuario": "jeison",
+      "clave": "a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3",
+      "rol": "usuario"
     }
   ],
   "articulos": [
-    { "id": 1, "descripcion": "Naranjas", "precio": 15500, "stock": 100 },
-    { "id": 2, "descripcion": "Peras", "precio": 2000, "stock": 25 },
-    { "id": 3, "descripcion": "Manzanas", "precio": 5000, "stock": 30 },
-    { "id": 4, "descripcion": "Zapote", "precio": 12000, "stock": 100 },
-    { "id": 5, "descripcion": "Banano", "precio": 1250, "stock": 150 }
+    {
+      "id": 1,
+      "descripcion": "Naranjas",
+      "precio": 15500,
+      "stock": 100
+    },
+    {
+      "id": 2,
+      "descripcion": "Peras",
+      "precio": 2000,
+      "stock": 25
+    },
+    {
+      "id": 3,
+      "descripcion": "Manzanas",
+      "precio": 5000,
+      "stock": 30
+    },
+    {
+      "id": 4,
+      "descripcion": "Zapote",
+      "precio": 12000,
+      "stock": 100
+    },
+    {
+      "id": 5,
+      "descripcion": "Banano",
+      "precio": 1250,
+      "stock": 150
+    }
   ],
   "empleados": [
-    { "id": 1, "nombre": "Juan", "empresa": "Charrasqueado", "trabajo": "Desarrollador Web" },
-    { "id": 2, "nombre": "Alejandra", "empresa": "UTS", "trabajo": "Diseñadora" },
-    { "id": 3, "nombre": "Pedro", "empresa": "El código libre", "trabajo": "Aplicaciones Móviles" }
+    {
+      "id": 1,
+      "nombre": "Juan",
+      "empresa": "Charrasqueado",
+      "trabajo": "Desarrollador Web"
+    },
+    {
+      "id": 2,
+      "nombre": "Alejandra",
+      "empresa": "UTS",
+      "trabajo": "Diseñadora"
+    },
+    {
+      "id": 3,
+      "nombre": "Pedro",
+      "empresa": "El código libre",
+      "trabajo": "Aplicaciones Móviles"
+    }
   ]
 }

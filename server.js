@@ -19,11 +19,16 @@ const nuevoId = (lista) => (lista.length ? Math.max(...lista.map(x => x.id)) + 1
 
 function iniciarDB() {
     fs.mkdirSync(path.dirname(RUTA_DB), { recursive: true });
-    if (!fs.existsSync(RUTA_DB)) {
+    // Si no existe o está vacío, se crea con datos iniciales
+    if (!fs.existsSync(RUTA_DB) || fs.readFileSync(RUTA_DB, 'utf-8').trim() === '') {
         guardarDB({
             usuarios: [],
             articulos: [
-                { id: 1, titulo: 'Introducción a Fetch', autor: 'Equipo', descripcion: 'Cómo consumir APIs con fetch()' }
+                { id: 1, descripcion: 'Naranjas', precio: 15500, stock: 100 },
+                { id: 2, descripcion: 'Peras', precio: 2000, stock: 25 },
+                { id: 3, descripcion: 'Manzanas', precio: 5000, stock: 30 },
+                { id: 4, descripcion: 'Zapote', precio: 12000, stock: 100 },
+                { id: 5, descripcion: 'Banano', precio: 1250, stock: 150 }
             ],
             empleados: [
                 { id: 1, nombre: 'Juan', empresa: 'Charrasqueado', trabajo: 'Desarrollador Web' },
@@ -139,13 +144,25 @@ app.delete('/api/usuarios/:id', auth, soloAdmin, (req, res) => {
 });
 
 /* ============ Artículos (leer: todos / escribir: admin) ============ */
+function validarArticulo({ descripcion, precio, stock }) {
+    if (!descripcion || !String(descripcion).trim()) return 'La descripción es obligatoria';
+    if (precio === '' || precio === null || precio === undefined || isNaN(Number(precio)) || Number(precio) < 0) return 'El precio debe ser un número mayor o igual a 0';
+    if (stock === '' || stock === null || stock === undefined || !Number.isInteger(Number(stock)) || Number(stock) < 0) return 'El stock debe ser un entero mayor o igual a 0';
+    return null;
+}
+
 app.get('/api/articulos', auth, (req, res) => res.json(leerDB().articulos));
 
 app.post('/api/articulos', auth, soloAdmin, (req, res) => {
-    const { titulo, autor, descripcion } = req.body;
-    if (!titulo) return res.status(400).json({ error: 'El título es obligatorio' });
+    const error = validarArticulo(req.body);
+    if (error) return res.status(400).json({ error });
     const db = leerDB();
-    const nuevo = { id: nuevoId(db.articulos), titulo, autor: autor || '', descripcion: descripcion || '' };
+    const nuevo = {
+        id: nuevoId(db.articulos),
+        descripcion: String(req.body.descripcion).trim(),
+        precio: Number(req.body.precio),
+        stock: Number(req.body.stock)
+    };
     db.articulos.push(nuevo);
     guardarDB(db);
     res.status(201).json(nuevo);
@@ -155,9 +172,11 @@ app.put('/api/articulos/:id', auth, soloAdmin, (req, res) => {
     const db = leerDB();
     const a = db.articulos.find(x => x.id === Number(req.params.id));
     if (!a) return res.status(404).json({ error: 'Artículo no encontrado' });
-    const { titulo, autor, descripcion } = req.body;
-    if (!titulo) return res.status(400).json({ error: 'El título es obligatorio' });
-    Object.assign(a, { titulo, autor: autor || '', descripcion: descripcion || '' });
+    const error = validarArticulo(req.body);
+    if (error) return res.status(400).json({ error });
+    a.descripcion = String(req.body.descripcion).trim();
+    a.precio = Number(req.body.precio);
+    a.stock = Number(req.body.stock);
     guardarDB(db);
     res.json(a);
 });
