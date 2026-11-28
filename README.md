@@ -13,7 +13,7 @@
 Aplicación web con registro de usuarios, login por perfiles (administrador y usuario global), consumo de APIs REST con Fetch y gestión de usuarios y artículos. El backend está construido con Node.js y Express, y los datos se almacenan en una base de datos no relacional en formato JSON.
 
 ## Temática
-Portal corporativo para la gestión de usuarios, artículos y consulta de empleados, con control de acceso según el perfil del usuario.
+Portal corporativo para la gestión de usuarios, artículos (inventario) y consulta de empleados, con control de acceso según el perfil del usuario.
 
 ## Objetivo general
 Construir una aplicación web segura que consuma y exponga APIs REST usando HTML, Bootstrap y JavaScript.
@@ -30,7 +30,7 @@ Las aplicaciones web actuales necesitan autenticación, control de permisos e in
 
 ## Tecnologías
 - HTML5, CSS3 y JavaScript
-- Bootstrap 5 (framework de presentación)
+- Bootstrap 5 (framework de presentación) y AlertifyJS (confirmaciones)
 - Node.js y Express (backend y API REST)
 - JSON como base de datos no relacional (`data/db.json`)
 - Fetch API
@@ -48,11 +48,11 @@ Las aplicaciones web actuales necesitan autenticación, control de permisos e in
 - RF3: Perfiles de administrador y usuario global.
 - RF4: Menú con Inicio, APIREST, Artículos, Configuración, Contraseña y Salir.
 - RF5: CRUD de usuarios con Fetch (solo administrador).
-- RF6: CRUD de artículos (solo administrador).
+- RF6: CRUD de artículos (descripción, precio y stock) con modal y confirmación de borrado, solo administrador.
 - RF7: Cambio de contraseña del usuario.
 - RF8: Plantilla con logo, datos del usuario, fecha y hora actual.
 - RF9: Logout con mensaje de despedida.
-- RF10: Consumo de una API pública y de una API propia.
+- RF10: Consumo de una API pública y de una API propia (empleados con búsqueda por id).
 
 ## Requerimientos no funcionales
 - RNF1: Interfaz responsive con Bootstrap.
@@ -70,7 +70,7 @@ Las aplicaciones web actuales necesitan autenticación, control de permisos e in
 | PUT | /api/clave | Sesión | Cambia la clave |
 | GET, POST | /api/usuarios | Admin | Lista y crea usuarios |
 | PUT, DELETE | /api/usuarios/:id | Admin | Edita y elimina usuarios |
-| GET | /api/articulos | Sesión | Lista artículos |
+| GET | /api/articulos | Sesión | Lista artículos (descripción, precio, stock) |
 | POST | /api/articulos | Admin | Crea un artículo |
 | PUT, DELETE | /api/articulos/:id | Admin | Edita y elimina artículos |
 | GET | /api/empleados | Sesión | Lista empleados |
@@ -79,6 +79,32 @@ Las aplicaciones web actuales necesitan autenticación, control de permisos e in
 El token se envía en el encabezado `Authorization: Bearer <token>`.
 
 API pública utilizada: https://picsum.photos/v2/list
+
+## Base de datos y DER
+Base de datos no relacional en un archivo JSON (`data/db.json`) con tres colecciones. No tienen llaves foráneas entre sí.
+
+```mermaid
+erDiagram
+    USUARIOS {
+        int id PK
+        string nombre
+        string usuario
+        string clave "hash SHA-256"
+        string rol "admin | usuario"
+    }
+    ARTICULOS {
+        int id PK
+        string descripcion
+        number precio
+        int stock
+    }
+    EMPLEADOS {
+        int id PK
+        string nombre
+        string empresa
+        string trabajo
+    }
+```
 
 ## Estructura del proyecto
 ```
@@ -94,6 +120,11 @@ ProyectoCorte3/
     ├── img/logo.svg
     └── js/ (auth.js, app.js)
 ```
+
+## Fuentes y entrega
+- Código fuente: este repositorio.
+- Base de datos: `data/db.json` (se genera automáticamente al iniciar el servidor).
+- Vídeo de sustentación: (agregar enlace si se graba).
 
 ## Instalación y uso
 ```bash

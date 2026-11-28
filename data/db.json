@@ -9,31 +9,15 @@
     }
   ],
   "articulos": [
-    {
-      "id": 1,
-      "titulo": "Introducción a Fetch",
-      "autor": "Equipo",
-      "descripcion": "Cómo consumir APIs con fetch()"
-    }
+    { "id": 1, "descripcion": "Naranjas", "precio": 15500, "stock": 100 },
+    { "id": 2, "descripcion": "Peras", "precio": 2000, "stock": 25 },
+    { "id": 3, "descripcion": "Manzanas", "precio": 5000, "stock": 30 },
+    { "id": 4, "descripcion": "Zapote", "precio": 12000, "stock": 100 },
+    { "id": 5, "descripcion": "Banano", "precio": 1250, "stock": 150 }
   ],
   "empleados": [
-    {
-      "id": 1,
-      "nombre": "Juan",
-      "empresa": "Charrasqueado",
-      "trabajo": "Desarrollador Web"
-    },
-    {
-      "id": 2,
-      "nombre": "Alejandra",
-      "empresa": "UTS",
-      "trabajo": "Diseñadora"
-    },
-    {
-      "id": 3,
-      "nombre": "Pedro",
-      "empresa": "El código libre",
-      "trabajo": "Aplicaciones Móviles"
-    }
+    { "id": 1, "nombre": "Juan", "empresa": "Charrasqueado", "trabajo": "Desarrollador Web" },
+    { "id": 2, "nombre": "Alejandra", "empresa": "UTS", "trabajo": "Diseñadora" },
+    { "id": 3, "nombre": "Pedro", "empresa": "El código libre", "trabajo": "Aplicaciones Móviles" }
   ]
 }
