@@ -126,6 +126,13 @@ ProyectoCorte3/
 - Base de datos: `data/db.json` (se genera automáticamente al iniciar el servidor).
 - Sustentación: presencial en clase.
 
+## Cómo ejecutar el proyecto
+1. Instalar Node.js (LTS) y Git.
+2. Clonar el repositorio: `git clone https://github.com/jeisonmoncada464-bot/proyecto-corte3.git`
+3. Entrar a la carpeta e instalar: `npm install`
+4. Iniciar el servidor: `npm start`
+5. Abrir http://localhost:3000 e ingresar como administrador.
+
 ## Instalación y uso
 ```bash
 npm install
